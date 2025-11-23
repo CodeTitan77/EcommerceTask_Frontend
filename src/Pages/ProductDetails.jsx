@@ -1,0 +1,266 @@
+import React, { createContext, useContext, useEffect, useState } from 'react'
+import { useNavigate, useParams } from 'react-router-dom';
+import useFetch from '../Custom/useFetch';
+import Navbar from '../Components/Navbar1';
+import { CardContext } from '../App';
+
+const ProductDetails = () => {
+  const [range, setRangeVal] = useState(0);
+  const [cat, setCat] = useState("");
+  const [rating, setRating] = useState(null);
+  const [sort, setSort] = useState("");
+  const [display, setDisplay] = useState([]);
+  const [search,setSearch]=useState("");
+  const navigate=useNavigate();
+  const {wish,setWish}= useContext(CardContext);
+
+  const { category } = useParams();
+  let url;
+  if(category==="All"){
+      url = `http://localhost:3333/product`;
+  }
+  else{
+    url =`http://localhost:3333/product/${category}`;
+  }
+  const { data, loading, error } = useFetch(url);
+  useEffect(() => {
+    if (data) {
+      setDisplay(data.data);
+    }
+  }, [data]);
+  const handleSearch = (value) => {
+  const nArr1 = (data?.data || []).filter((dat) =>
+    dat.name.toLowerCase().includes(value.toLowerCase())
+  );
+   
+  setDisplay(nArr1);
+};
+const wishHandler=(data)=>{
+  const narr=[...wish,data];
+   setWish(narr);
+   localStorage.setItem('wish',narr);
+
+
+}
+const handleCLick=(id)=>{
+  navigate(`/product/category/${id}`);
+
+}
+  const filterHandler = (range, cat, rating, sort) => {
+    const nArr = data?.data || [];
+    let nArr1 = nArr.filter((dat) => dat.price <= Number(range));
+
+    if (cat !== '') {
+      if (cat === "Men") {
+        nArr1 = nArr1.filter((dat) => dat.clothCategory[0] === "Men");
+      } else if (cat === "Women") {
+        nArr1 = nArr1.filter((dat) => dat.clothCategory[0] === "Women");
+      }
+    }
+
+    if (rating !== null) {
+      nArr1 = nArr1.filter((dat) => dat.rating >= rating);
+    }
+
+    if (sort !== '') {
+      if (sort === "lowToHigh") {
+        nArr1 = nArr1.sort((a, b) => a.price - b.price);
+      } else {
+        nArr1 = nArr1.sort((a, b) => b.price - a.price);
+      }
+    }
+    
+    setDisplay(nArr1);
+  };
+
+  const clearHandler = () => {
+    setDisplay(data?.data || []);
+    setRangeVal(0);
+    setCat("");
+    setRating(null);
+    setSort("");
+  };
+
+  return (
+    <div>
+      <Navbar search={search} setSearch={setSearch} handleSearch={handleSearch} />
+
+      <div className='flex flex-col lg:flex-row'>
+        <div className="w-full lg:w-80 p-3 sm:p-4 bg-base-100 lg:sticky lg:top-0 lg:h-screen lg:overflow-y-auto shadow-lg">
+          <div className='flex justify-between mb-4'>
+            <h1 className="font-bold text-base sm:text-lg">Filter</h1>
+            <h1 onClick={clearHandler} className="text-blue-500 text-sm sm:text-base cursor-pointer hover:underline">Clear</h1>
+          </div>
+
+          <div className="mb-4 sm:mb-6">
+            <h2 className="font-semibold text-sm sm:text-base mb-2">Price Range (₹{range})</h2>
+            <input
+              onChange={(e) => {
+                const nrange = e.target.value;
+                setRangeVal(nrange);
+                filterHandler(nrange, cat, rating, sort);
+              }}
+              type="range"
+              min={0}
+              max={20000}
+              value={range}
+              className="range range-primary"
+              step={5000}
+            />
+            <div className="flex justify-between px-2.5 mt-2 text-[10px] sm:text-xs">
+              <span>|</span><span>|</span><span>|</span><span>|</span><span>|</span>
+            </div>
+            <div className="flex justify-between px-2.5 mt-2 text-[10px] sm:text-xs">
+              <span>0</span><span>5k</span><span>10k</span><span>20k</span>
+            </div>
+          </div>
+
+          <div className={category !== "Clothing" ? "hidden" : "mb-4 sm:mb-6"}>
+            <h1 className="font-semibold text-sm sm:text-base mb-2">Category</h1>
+            <fieldset className="fieldset bg-base-200 border-base-300 rounded-box border p-3 sm:p-4">
+              <legend className="fieldset-legend text-xs sm:text-sm">Clothes Category</legend>
+
+              <label className="label cursor-pointer justify-start gap-2 py-1">
+                <input
+                  type="checkbox"
+                  value="Men"
+                  onChange={(e) => {
+                    const ncat = e.target.checked ? "Men" : "";
+                    setCat(ncat);
+                    filterHandler(range, ncat, rating, sort);
+                  }}
+                  checked={cat === "Men"}
+                  className="checkbox checkbox-sm sm:checkbox-md"
+                />
+                <span className="text-sm sm:text-base">Men</span>
+              </label>
+
+              <label className="label cursor-pointer justify-start gap-2 py-1">
+                <input
+                  type="checkbox"
+                  value="Women"
+                  onChange={(e) => {
+                    const ncat = e.target.checked ? "Women" : "";
+                    setCat(ncat);
+                    filterHandler(range, ncat, rating, sort);
+                  }}
+                  checked={cat === "Women"}
+                  className="checkbox checkbox-sm sm:checkbox-md"
+                />
+                <span className="text-sm sm:text-base">Women</span>
+              </label>
+            </fieldset>
+          </div>
+
+          <div className="mb-4 sm:mb-6">
+            <h1 className="font-semibold text-sm sm:text-base mb-2">Rating</h1>
+            {[4, 3, 2, 1].map((num) => (
+              <label key={num} className="label cursor-pointer justify-start gap-2 py-1">
+                <input
+                  type="radio"
+                  name="rating"
+                  value={num}
+                  onChange={(e) => {
+                    const nRating = Number(e.target.value);
+                    setRating(nRating);
+                    filterHandler(range, cat, nRating, sort);
+                  }}
+                  checked={rating === num}
+                  className="radio radio-sm sm:radio-md"
+                />
+                <span className="text-sm sm:text-base">{num}★ & above</span>
+              </label>
+            ))}
+          </div>
+    
+          <div className="mb-4 sm:mb-6">
+            <h1 className="font-semibold text-sm sm:text-base mb-2">Sort By</h1>
+            <label className="label cursor-pointer justify-start gap-2 py-1">
+              <input
+                type="radio"
+                name="sort"
+                value="lowToHigh"
+                onChange={(e) => {
+                  const nSort = e.target.value;
+                  setSort(nSort);
+                  filterHandler(range, cat, rating, nSort);
+                }}
+                checked={sort === "lowToHigh"}
+                className="radio radio-sm sm:radio-md"
+              />
+              <span className="text-sm sm:text-base">Price: Low to High</span>
+            </label>
+
+            <label className="label cursor-pointer justify-start gap-2 py-1">
+              <input
+                type="radio"
+                name="sort"
+                value="highToLow"
+                onChange={(e) => {
+                  const nSort = e.target.value;
+                  setSort(nSort);
+                  filterHandler(range, cat, rating, nSort);
+                }}
+                checked={sort === "highToLow"}
+                className="radio radio-sm sm:radio-md"
+              />
+              <span className="text-sm sm:text-base">Price: High to Low</span>
+            </label>
+          </div>
+        </div>
+
+        {loading ? (
+          <div className="flex-1 flex justify-center items-center h-64">
+            <span className="loading loading-spinner loading-lg"></span>
+          </div>
+        ) : (
+          <div className="flex-1 bg-slate-100 p-3 sm:p-4 md:p-6 lg:p-8">
+            <h5 className='text-xl sm:text-2xl md:text-3xl lg:text-4xl py-2 sm:py-3 font-bold text-center mb-4 sm:mb-6 bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent'>
+              Showing All Products in {category} ({display ? display.length : 0})
+            </h5>
+
+            <div  className='grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-2 xl:grid-cols-3 gap-3 sm:gap-4 md:gap-5 lg:gap-6 max-w-7xl mx-auto'>
+              {data && display?.map((dat, index) => (
+                <div
+              
+                  key={index}
+                  className="card bg-base-100 shadow-xl hover:shadow-2xl transition-all duration-300 hover:-translate-y-2 h-full"
+                >
+                  <figure className="h-48 sm:h-56 md:h-64 overflow-hidden">
+                    <img
+                      src={dat.image}
+                      alt={dat.name}
+                      className="w-full h-full object-cover hover:scale-110 transition-transform duration-300"
+                    />
+                  </figure>
+                  <div className="card-body p-3 sm:p-4">
+                    <h2 className="card-title text-sm sm:text-base md:text-lg lg:text-xl font-bold text-gray-800">{dat.name}</h2>
+                    <h2 className="text-lg sm:text-xl md:text-2xl font-bold text-blue-600">₹{dat.price}</h2>
+                    <h2 className="text-xs sm:text-sm md:text-base font-bold text-gray-600">⭐ {dat.rating}</h2>
+
+                    <div className="card-actions flex-col sm:flex-row gap-2 mt-3 sm:mt-4">
+                      <button   onClick={()=>handleCLick(dat._id)} className="btn bg-blue-500 hover:bg-blue-600 text-white border-none btn-sm sm:btn-md flex-1 gap-1 sm:gap-2">
+                        <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4 sm:h-5 sm:w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z" />
+                        </svg>
+                        <span className="text-xs sm:text-sm">Cart</span>
+                      </button>
+                      <button onClick={()=>wishHandler(dat)} className="btn btn-outline btn-primary btn-sm sm:btn-md flex-1 gap-1 sm:gap-2">
+                        <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4 sm:h-5 sm:w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
+                        </svg>
+                        <span  className="text-xs sm:text-sm">Wishlist</span>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+};
+
+export default ProductDetails;
