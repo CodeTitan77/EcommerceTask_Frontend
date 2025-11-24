@@ -11,11 +11,11 @@ const Profile = () => {
    const [user,setUser]=useState(null);
    const [firstAddress,setFirstAddress]=useState(false);
    const [secondAddress,setSecondAddress]=useState(false);
-   const {loading,data,error}=useFetch( `http://localhost:3333/order/${userId1}`);
+   const {loading,data,error}=useFetch( `https://ecommerce-task-backend-five.vercel.app/order/${userId1}`);
    
    useEffect(()=>{
     const fetchUser=async ()=>{
-        const res= await fetch(`http://localhost:3333/user/id/${userId1}`);
+        const res= await fetch(`https://ecommerce-task-backend-five.vercel.app/user/id/${userId1}`);
         const data1=await res.json();
         setUser(data1.data);
     }
@@ -24,7 +24,7 @@ const Profile = () => {
    
   const handleFirstAddress=async()=>{
     try{
-      const res= await fetch(`http://localhost:3333/user/change/${userId1}`,{
+      const res= await fetch(`https://ecommerce-task-backend-five.vercel.app/user/change/${userId1}`,{
       method: "PUT",
         headers: {
           "Content-Type": "application/json",
@@ -36,7 +36,7 @@ const Profile = () => {
     });
   
     if(res.ok){
-     const res1 = await fetch(`http://localhost:3333/user/id/${userId1}`);
+     const res1 = await fetch(`https://ecommerce-task-backend-five.vercel.app/user/id/${userId1}`);
       const data1 = await res1.json();
       setUser(data1.data);
       setFirstAddress(false);
@@ -51,7 +51,7 @@ const Profile = () => {
 
   const handleSecondAddress=async()=>{
     try{
-      const res= await fetch(`http://localhost:3333/user/change/${userId1}`,{
+      const res= await fetch(`https://ecommerce-task-backend-five.vercel.app/user/change/${userId1}`,{
       method: "PUT",
         headers: {
           "Content-Type": "application/json",
@@ -63,7 +63,7 @@ const Profile = () => {
     });
   
     if(res.ok){
-     const res1 = await fetch(`http://localhost:3333/user/id/${userId1}`);
+     const res1 = await fetch(`https://ecommerce-task-backend-five.vercel.app/user/id/${userId1}`);
       const data1 = await res1.json();
       setUser(data1.data);
       setSecondAddress(false);

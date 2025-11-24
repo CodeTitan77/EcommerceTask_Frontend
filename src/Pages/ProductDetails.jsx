@@ -18,10 +18,10 @@ const ProductDetails = () => {
   const { category } = useParams();
   let url;
   if(category==="All"){
-      url = `http://localhost:3333/product`;
+      url = `https://ecommerce-task-backend-five.vercel.app/product`;
   }
   else{
-    url =`http://localhost:3333/product/${category}`;
+    url =`https://ecommerce-task-backend-five.vercel.app/product/${category}`;
   }
   const { data, loading, error } = useFetch(url);
   

@@ -18,7 +18,7 @@ const SignUp = () => {
 
     try{
       e.preventDefault();
-       const res= await fetch("http://localhost:3333/login",{
+       const res= await fetch("https://ecommerce-task-backend-five.vercel.app/login",{
         method:"POST",
          headers: {
         "Content-Type": "application/json"
@@ -31,7 +31,7 @@ const SignUp = () => {
       })
        })
        if(res.ok){
-        const nUser= await fetch(`http://localhost:3333/user/${email}`);
+        const nUser= await fetch(`https://ecommerce-task-backend-five.vercel.app/user/${email}`);
         const data=await nUser.json();
         if(data){
           setUser(data);
@@ -56,7 +56,7 @@ const SignUp = () => {
   const signUpHandle=async(e)=>{
     try{
       e.preventDefault();
-      const res= await fetch("http://localhost:3333/signUp",{
+      const res= await fetch("https://ecommerce-task-backend-five.vercel.app/signUp",{
         method:"POST",
          headers: {
         "Content-Type": "application/json"
@@ -72,7 +72,7 @@ const SignUp = () => {
 
       })
        if(res.ok){
-         const nUser= await fetch(`http://localhost:3333/user/${email}`);
+         const nUser= await fetch(`https://ecommerce-task-backend-five.vercel.app/user/${email}`);
        const data=await nUser.json();
         setUser(data);
         // console.log("user",user);

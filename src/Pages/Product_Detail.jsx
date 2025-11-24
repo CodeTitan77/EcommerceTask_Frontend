@@ -7,7 +7,7 @@ import { CardContext } from '../App';
 const ProductDetail = () => {
   
   const { id } = useParams();
-  const { data, loading, error } = useFetch(`http://localhost:3333/product/byId/${id}`);
+  const { data, loading, error } = useFetch(`https://ecommerce-task-backend-five.vercel.app/product/byId/${id}`);
   const [quantity, setQuantity] = useState(1);
   const [selectedSize, setSelectedSize] = useState("");
   const {cart,setCart,wish,setWish}=useContext(CardContext);

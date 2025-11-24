@@ -7,7 +7,7 @@ import useFetch from "../Custom/useFetch";
 const Checkout = () => {
   const { cart, setCart } = useContext(CardContext);
   const user1 = JSON.parse(localStorage.getItem('user'));
-  const {data: userData} = useFetch(`http://localhost:3333/user/id/${user1.data._id}`);
+  const {data: userData} = useFetch(`https://ecommerce-task-backend-five.vercel.app/user/id/${user1.data._id}`);
   const [address1, setAddress1] = useState("");
 
   useEffect(() => {
@@ -36,7 +36,7 @@ const Checkout = () => {
     });
 
     try {
-      const response = await fetch("http://localhost:3333/order/newOrder", {
+      const response = await fetch("https://ecommerce-task-backend-five.vercel.app/order/newOrder", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",

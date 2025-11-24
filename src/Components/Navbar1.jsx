@@ -16,7 +16,7 @@ export default function Navbar({ search, setSearch, handleSearch }) {
 
   const logoutHandler = async () => {
     try {
-      const res = await fetch("http://localhost:3333/logout", {
+      const res = await fetch("https://ecommerce-task-backend-five.vercel.app/logout", {
         method: "POST",
         credentials: "include",
       });
