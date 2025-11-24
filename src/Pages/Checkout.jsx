@@ -1,4 +1,4 @@
-import { useContext, useState } from "react";
+import { useContext, useState, useEffect } from "react";
 import { CardContext } from "../App";
 import Navbar from "../Components/Navbar1";
 import { useNavigate } from "react-router-dom";
@@ -8,6 +8,13 @@ const Checkout = () => {
   const { cart, setCart } = useContext(CardContext);
   const user1 = JSON.parse(localStorage.getItem('user'));
   const {data: userData} = useFetch(`http://localhost:3333/user/id/${user1.data._id}`);
+  const [address1, setAddress1] = useState("");
+
+  useEffect(() => {
+    if (userData && userData.data) {
+      setAddress1(userData.data.address || "");
+    }
+  }, [userData]);
 
   const navigate = useNavigate();
   const [loading, setLoading] = useState(false);
@@ -36,6 +43,7 @@ const Checkout = () => {
         },
         body: JSON.stringify({
           id: user1.data._id,
+          address:address1,
           products: products,
           totalPrice: totalPrice,
         }),
@@ -83,13 +91,41 @@ const Checkout = () => {
                   Delivery Address
                 </h2>
                 {userData && userData.data && (  
-                  <div className="space-y-2">
+                  <div className="space-y-4">
                     <p className="text-sm sm:text-base"><span className="font-bold">Name:</span> {userData.data.name}</p>
                     <p className="text-sm sm:text-base"><span className="font-bold">Email:</span> {userData.data.emailId}</p>
-                    <p className="text-sm sm:text-base"><span className="font-bold">Address:</span> {userData.data.address}</p>
-                    {userData.data.secondAddress && (
-                      <p className="text-sm sm:text-base"><span className="font-bold">Second Address:</span> {userData.data.secondAddress}</p>
-                    )}
+                    
+                    <div className="mb-4 sm:mb-6">
+                      <h3 className="font-semibold text-sm sm:text-base mb-2">Choose Address</h3>
+                      <div className="space-y-2">
+                        
+                        <label className="flex items-center gap-2 p-3 border rounded-lg cursor-pointer hover:bg-base-200">
+                          <input
+                            type="radio"
+                            name="address"
+                            value={userData.data.address}
+                            onChange={(e) => setAddress1(e.target.value)}
+                            checked={address1 === userData.data.address}
+                            className="radio radio-primary"
+                          />
+                          <span className="text-sm sm:text-base">{userData.data.address}</span>
+                        </label>
+
+                        {userData.data.secondAddress && (
+                          <label className="flex items-center gap-2 p-3 border rounded-lg cursor-pointer hover:bg-base-200">
+                            <input
+                              type="radio"
+                              name="address"
+                              value={userData.data.secondAddress}
+                              onChange={(e) => setAddress1(e.target.value)}
+                              checked={address1 === userData.data.secondAddress}
+                              className="radio radio-primary"
+                            />
+                            <span className="text-sm sm:text-base">{userData.data.secondAddress}</span>
+                          </label>
+                        )}
+                      </div>
+                    </div>
                   </div>
                 )}
               </div>

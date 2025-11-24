@@ -134,7 +134,7 @@ const clickHandler=(destination)=>{
         </div>
       </div>
 
-      {/* Categories Section */}
+      
       <div className="px-4 py-8 bg-base-200">
         <h2 className="text-4xl md:text-5xl py-3 font-bold text-center mb-3 bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">
           Shop by Categories

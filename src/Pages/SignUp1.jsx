@@ -37,6 +37,7 @@ const SignUp = () => {
           setUser(data);
            localStorage.setItem('user',JSON.stringify(data));
         }
+        
         console.log("Login Successful");
         navigate("/home")
 

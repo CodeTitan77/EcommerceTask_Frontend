@@ -171,6 +171,16 @@ export default function Navbar({ search, setSearch, handleSearch }) {
               </Link>
             </li>
             <li>
+              <Link to="/wish" className="font-normal text-base">
+                Wishlist
+              </Link>
+            </li>
+             <li>
+              <Link to="/cart" className="font-normal text-base">
+                 Cart
+              </Link>
+            </li>
+            <li>
               <button
                 onClick={logoutHandler}
                 className="w-full text-left px-3 py-2 rounded-md hover:bg-base-200 transition-colors font-normal text-base"
@@ -179,6 +189,7 @@ export default function Navbar({ search, setSearch, handleSearch }) {
               </button>
             </li>
           </ul>
+          
         </div>
       </div>
     </div>

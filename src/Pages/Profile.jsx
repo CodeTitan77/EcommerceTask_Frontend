@@ -1,43 +1,84 @@
 import { useState, useEffect } from "react";
 import Navbar from "../Components/Navbar1";
 import { useNavigate } from "react-router-dom";
+import useFetch from "../Custom/useFetch";
 
 const Profile = () => {
-  const [user, setUser] = useState(null);
-  const [orders, setOrders] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const navigate = useNavigate();
+  
+   const userId1= JSON.parse(localStorage.getItem('user')).data._id;
+   const [val1,setVal1]=useState("");
+   const [val2,setVal2]=useState("");
+   const [user,setUser]=useState(null);
+   const [firstAddress,setFirstAddress]=useState(false);
+   const [secondAddress,setSecondAddress]=useState(false);
+   const {loading,data,error}=useFetch( `http://localhost:3333/order/${userId1}`);
+   
+   useEffect(()=>{
+    const fetchUser=async ()=>{
+        const res= await fetch(`http://localhost:3333/user/id/${userId1}`);
+        const data1=await res.json();
+        setUser(data1.data);
+    }
+    fetchUser();
+   },[]);
+   
+  const handleFirstAddress=async()=>{
+    try{
+      const res= await fetch(`http://localhost:3333/user/change/${userId1}`,{
+      method: "PUT",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          address: val1,
+          secondAddress: user.secondAddress,
+        }),
+    });
+  
+    if(res.ok){
+     const res1 = await fetch(`http://localhost:3333/user/id/${userId1}`);
+      const data1 = await res1.json();
+      setUser(data1.data);
+      setFirstAddress(false);
+    } else {
+      alert("Failed to update address");
+    }
+    }
+    catch(error){
+      console.log(error.message);
+    }
+  };
 
-  useEffect(() => {
-    const fetchUserAndOrders = async () => {
-      try {
-        const user1 = JSON.parse(localStorage.getItem('user'));
-        
-        if (!user1 || !user1.data || !user1.data._id) {
-          navigate("/login");
-          return;
-        }
-
-        const userId = user1.data._id;
-
-        const userResponse = await fetch(`http://localhost:3333/user/id/${userId}`);
-        const userData = await userResponse.json();
-        setUser(userData.data);
-
-        const ordersResponse = await fetch(`http://localhost:3333/order/${userId}`);
-        const ordersData = await ordersResponse.json();
-        setOrders(ordersData.data);
-
-      } catch (error) {
-        console.log("Error:", error.message);
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    fetchUserAndOrders();
-  }, [navigate]);
-
+  const handleSecondAddress=async()=>{
+    try{
+      const res= await fetch(`http://localhost:3333/user/change/${userId1}`,{
+      method: "PUT",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          address: user.address,
+          secondAddress: val2,
+        }),
+    });
+  
+    if(res.ok){
+     const res1 = await fetch(`http://localhost:3333/user/id/${userId1}`);
+      const data1 = await res1.json();
+      setUser(data1.data);
+      setSecondAddress(false);
+    } else {
+      alert("Failed to update address");
+    }
+    }
+    catch(error){
+      console.log(error.message);
+    }
+  };
+ 
+   const order=data?.data;
+   const navigate = useNavigate();
+   
   if (loading) {
     return (
       <div className="min-h-screen bg-base-200">
@@ -77,16 +118,37 @@ const Profile = () => {
                   <p className="text-base sm:text-lg font-semibold">{user.emailId}</p>
                 </div>
                 
-                <div>
-                  <p className="text-sm text-gray-500">Address</p>
-                  <p className="text-base sm:text-lg font-semibold">{user.address || "N/A"}</p>
-                </div>
-                {user.secondAddress && (
-                  <div>
-                    <p className="text-sm text-gray-500">Second Address</p>
-                    <p className="text-base sm:text-lg font-semibold">{user.secondAddress}</p>
-                  </div>
-                )}
+                {
+                  firstAddress==false? (
+                    <div> 
+                      <p className="text-sm text-gray-500">Address</p>
+                      <p className="text-base sm:text-lg font-semibold">{user.address || "N/A"}</p>
+                      <button onClick={()=>setFirstAddress(true)} className="btn btn-sm px-4 py-2 bg-blue-500 hover:bg-blue-600 text-white mt-2">Edit</button>
+                    </div>
+                  ): (
+                    <div>
+                      <p className="text-sm text-gray-500">Address</p>
+                      <input type="text" onChange={(e)=>setVal1(e.target.value)} className="input input-bordered w-full"></input>
+                      <button onClick={()=>handleFirstAddress()} className="btn btn-sm px-4 py-2 bg-blue-500 hover:bg-blue-600 text-white mt-2">Save</button>
+                    </div>
+                  )
+                }
+
+                {
+                  secondAddress==false ? (
+                    <div>
+                      <p className="text-sm text-gray-500">Second Address</p>
+                      <p className="text-base sm:text-lg font-semibold">{user.secondAddress || "N/A"}</p>
+                      <button onClick={()=>setSecondAddress(true)} className="btn btn-sm px-4 py-2 bg-blue-500 hover:bg-blue-600 text-white mt-2">Edit</button>
+                    </div>
+                  ) : (
+                    <div>
+                      <p className="text-sm text-gray-500">Second Address</p>
+                      <input type="text" onChange={(e)=>setVal2(e.target.value)} className="input input-bordered w-full"></input>
+                      <button onClick={()=>handleSecondAddress()} className="btn btn-sm px-4 py-2 bg-blue-500 hover:bg-blue-600 text-white mt-2">Save</button>
+                    </div>
+                  )
+                }
               </div>
             </div>
           </div>
@@ -94,13 +156,13 @@ const Profile = () => {
 
         <div className="mb-4">
           <h2 className="text-2xl sm:text-3xl font-bold text-gray-800">
-            Order History ({orders.length} orders)
+            Order History ({order?order.length:""} orders)
           </h2>
         </div>
 
-        {orders.length > 0 ? (
+        {order ? (
           <div className="space-y-4 sm:space-y-6">
-            {orders.map((order, index) => (
+            {order.map((order1, index) => (
               <div key={index} className="card bg-base-100 shadow-xl">
                 <div className="card-body p-4 sm:p-6">
                   
@@ -110,7 +172,7 @@ const Profile = () => {
                         Order #{index + 1}
                       </h3>
                       <p className="text-xs sm:text-sm text-gray-500">
-                        {new Date(order.createdAt).toLocaleDateString('en-IN', {
+                        {new Date(order1.createdAt).toLocaleDateString('en-IN', {
                           year: 'numeric',
                           month: 'long',
                           day: 'numeric',
@@ -119,31 +181,23 @@ const Profile = () => {
                         })}
                       </p>
                     </div>
-                    <span className={`badge badge-lg ${
-                      order.status === 'delivered' ? 'badge-success' :
-                      order.status === 'shipped' ? 'badge-info' :
-                      order.status === 'confirmed' ? 'badge-warning' :
-                      'badge-ghost'
-                    }`}>
-                      {order.status.toUpperCase()}
-                    </span>
                   </div>
 
                   <div className="divider my-2"></div>
 
                   <div className="mb-4">
                     <p className="text-sm sm:text-base text-gray-600">
-                      <span className="font-bold">Delivery Address:</span> {order.address}
+                      <span className="font-bold">Delivery Address:</span> {order1?.address}
                     </p>
                   </div>
 
                   <div className="space-y-3 mb-4">
                     <h4 className="font-semibold text-gray-800">Items:</h4>
-                    {order.products.map((product, idx) => (
+                    {order1.products.map((product, idx) => (
                       <div key={idx} className="flex justify-between items-center p-3 bg-base-200 rounded-lg">
                         <div className="flex-1">
                           <p className="text-sm sm:text-base font-semibold text-gray-800">
-                            Product ID: {product.productId}
+                            Product ID: {product.productId.name}
                           </p>
                           <div className="flex gap-4 text-xs sm:text-sm text-gray-600">
                             <span>Quantity: <span className="font-bold">{product.quantity}</span></span>
@@ -160,7 +214,7 @@ const Profile = () => {
 
                   <div className="flex justify-between items-center bg-gradient-to-r from-purple-50 to-blue-50 p-3 sm:p-4 rounded-lg">
                     <span className="text-base sm:text-lg font-bold text-gray-800">Total Amount:</span>
-                    <span className="text-xl sm:text-2xl font-black text-purple-600">₹{order.totalPrice}</span>
+                    <span className="text-xl sm:text-2xl font-black text-purple-600">₹{order1.totalPrice}</span>
                   </div>
                 </div>
               </div>

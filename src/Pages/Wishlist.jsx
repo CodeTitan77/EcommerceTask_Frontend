@@ -6,6 +6,7 @@ import { useNavigate } from 'react-router-dom';
 
 const Wishlist = () => {
   const {wish, setWish,cart,setCart} = useContext(CardContext);
+  
   const navigate= useNavigate();
 
   const removeHandler = (index) => {
