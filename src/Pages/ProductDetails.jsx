@@ -5,7 +5,7 @@ import Navbar from '../Components/Navbar1';
 import { CardContext } from '../App';
 
 const ProductDetails = () => {
-  const [range, setRangeVal] = useState(0);
+  const [range, setRangeVal] = useState(20000);
   const [catMen, setCatMen] = useState(false);
   const [catWomen, setCatWomen] = useState(false);
   const [rating, setRating] = useState(null);
@@ -13,7 +13,7 @@ const ProductDetails = () => {
   const [display, setDisplay] = useState([]);
   const [search,setSearch]=useState("");
   const navigate=useNavigate();
-  const {wish,setWish}= useContext(CardContext);
+  const {cart,wish,setWish,setCart}= useContext(CardContext);
 
   const { category } = useParams();
   let url;
@@ -38,13 +38,40 @@ const ProductDetails = () => {
     setDisplay(nArr1);
   };
 
-  const wishHandler=(data)=>{
-    const narr=[...wish,data];
+   const wishHandler = (e, data) => {
+    e.stopPropagation();
+    const arr = wish.find((item) => item._id === data._id);
+    if(arr){
+      alert('Item already in wishlist!');
+      return;
+    }
+    const narr = [...wish, data];
     setWish(narr);
-    localStorage.setItem('wish',JSON.stringify(narr));
+    localStorage.setItem('wish', JSON.stringify(narr));
+    alert('Item added to wishlist!');
+    navigate('/wish');
   }
 
-  const handleCLick=(id)=>{
+  const cartHandler = (e, data) => {
+    e.stopPropagation();
+    const arr = cart.find((item) => item.product._id === data._id);
+    if(arr){
+      alert('Item already in cart!');
+      return;
+    }
+     const order={
+      product:data,
+      quantity:1,
+      size:data.category==="Clothing"?"M":"",
+
+    }
+    const narr= [...cart,order];
+     setCart(narr);
+     localStorage.setItem('cart',JSON.stringify(narr));
+    alert('Item added to cart!');
+    navigate('/cart');
+  }
+  const handleClick=(id)=>{
     navigate(`/product/category/${id}`);
   }
 
@@ -82,7 +109,7 @@ const ProductDetails = () => {
 
   const clearHandler = () => {
     setDisplay(data?.data || []);
-    setRangeVal(0);
+    setRangeVal(20000);
     setCatMen(false);
     setCatWomen(false);
     setRating(null);
@@ -232,6 +259,7 @@ const ProductDetails = () => {
             <div className='grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-2 xl:grid-cols-3 gap-3 sm:gap-4 md:gap-5 lg:gap-6 max-w-7xl mx-auto'>
               {data && display?.map((dat, index) => (
                 <div
+                onClick={()=>handleClick(dat._id)} 
                   key={index}
                   className="card bg-base-100 shadow-xl hover:shadow-2xl transition-all duration-300 hover:-translate-y-2 h-full"
                 >
@@ -248,13 +276,13 @@ const ProductDetails = () => {
                     <h2 className="text-xs sm:text-sm md:text-base font-bold text-gray-600">⭐ {dat.rating}</h2>
 
                     <div className="card-actions flex-col sm:flex-row gap-2 mt-3 sm:mt-4">
-                      <button onClick={()=>handleCLick(dat._id)} className="btn bg-blue-500 hover:bg-blue-600 text-white border-none btn-sm sm:btn-md flex-1 gap-1 sm:gap-2">
+                      <button onClick={(e)=>cartHandler(e,dat)}className="btn bg-blue-500 hover:bg-blue-600 text-white border-none btn-sm sm:btn-md flex-1 gap-1 sm:gap-2">
                         <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4 sm:h-5 sm:w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z" />
                         </svg>
                         <span className="text-xs sm:text-sm">Cart</span>
                       </button>
-                      <button onClick={()=>wishHandler(dat)} className="btn btn-outline btn-primary btn-sm sm:btn-md flex-1 gap-1 sm:gap-2">
+                      <button onClick={(e)=>wishHandler(e,dat)} className="btn btn-outline btn-primary btn-sm sm:btn-md flex-1 gap-1 sm:gap-2">
                         <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4 sm:h-5 sm:w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
                         </svg>

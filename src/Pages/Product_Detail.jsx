@@ -1,4 +1,4 @@
-import { useParams } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
 import { useContext, useState } from "react";
 import useFetch from "../Custom/useFetch";
 import Navbar from "../Components/Navbar1";
@@ -7,35 +7,44 @@ import { CardContext } from '../App';
 const ProductDetail = () => {
   
   const { id } = useParams();
+  const navigate=useNavigate();
   const { data, loading, error } = useFetch(`https://ecommerce-task-backend-five.vercel.app/product/byId/${id}`);
   const [quantity, setQuantity] = useState(1);
   const [selectedSize, setSelectedSize] = useState("");
   const {cart,setCart,wish,setWish}=useContext(CardContext);
-  const wishListHandler=(product)=>{
+  const wishListHandler=(data)=>{
    
-    const order={
-      product:product,
-      quantity:quantity,
-      size:selectedSize
-
+   const arr = wish.find((item) => item._id === data._id);
+    if(arr){
+      alert('Item already in wishlist!');
+      return;
     }
-    const narr= [...wish,order];
-     setWish(narr);
-     localStorage.setItem('wish',JSON.stringify(narr));
+    const narr = [...wish, data];
+    setWish(narr);
+    localStorage.setItem('wish', JSON.stringify(narr));
+    alert('Item added to wishlist!');
+    navigate('/wish');
 
 
 
   }
-  const cartHandler=(product)=>{
-       const order={
-      product:product,
-      quantity:quantity,
-      size:selectedSize
+  const cartHandler=(data)=>{
+       const arr = cart.find((item) => item.product._id === data._id);
+    if(arr){
+      alert('Item already in cart!');
+      return;
+    }
+     const order={
+      product:data,
+      quantity:1,
+      size:data.category==="Clothing"?"M":"",
 
     }
     const narr= [...cart,order];
      setCart(narr);
      localStorage.setItem('cart',JSON.stringify(narr));
+    alert('Item added to cart!');
+    navigate('/cart');
 
 
 

@@ -18,17 +18,22 @@ const Wishlist = () => {
      navigate("/home");
   }
   const clickHandler=(data)=>{
-    const nobj={
+     const arr = cart.find((item) => item.product._id === data._id);
+    if(arr){
+      alert('Item already in cart!');
+      return;
+    }
+     const order={
       product:data,
       quantity:1,
-      size:(data.category[0]==='Clothing'?"L":
-        ""
-      )
+      size:data.category==="Clothing"?"M":"",
+
     }
-    const narr=[...cart,nobj];
-    setCart(narr);
-    localStorage.setItem('cart',JSON.stringify(narr));
-    navigate("/cart");
+    const narr= [...cart,order];
+     setCart(narr);
+     localStorage.setItem('cart',JSON.stringify(narr));
+    alert('Item added to cart!');
+    navigate('/cart');
   }
 
 
