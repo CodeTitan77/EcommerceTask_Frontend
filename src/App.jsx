@@ -11,6 +11,9 @@ import {  BrowserRouter as Router,Route,  Routes } from 'react-router-dom';
 import { createContext, useState } from 'react';
 import Profile from './Pages/Profile.jsx';
 import Checkout from './Pages/Checkout';
+import { ToastContainer, toast } from 'react-toastify';
+import 'react-toastify/dist/ReactToastify.css';
+
 
   export const CardContext= createContext();
 function App() {
@@ -44,6 +47,7 @@ function App() {
             <Route path="/" element={<SignUp/>}/>
        </Routes>
     </Router>
+    <ToastContainer/>
     </CardContext.Provider>
    
 

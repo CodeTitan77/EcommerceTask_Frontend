@@ -3,6 +3,7 @@ import { useContext } from 'react';
 import { CardContext } from '../App';
 import Navbar from '../Components/Navbar1';
 import { useNavigate } from 'react-router-dom';
+import { toast } from 'react-toastify';
 
 const CartPage = () => {
   const {cart, setCart, wish, setWish} = useContext(CardContext);
@@ -12,6 +13,10 @@ const CartPage = () => {
     const narr = cart.filter((ele, index1) => index1 !== index);
     setCart(narr);
     localStorage.setItem('cart', JSON.stringify(narr));
+    toast.error('Item removed from cart!', {
+      position: "top-right",
+      autoClose: 2000,
+    });
   };
 
   const handlePlusQuantity = (index) => {
@@ -23,7 +28,12 @@ const CartPage = () => {
     })
     setCart(narr);
     localStorage.setItem('cart', JSON.stringify(narr));
+    toast.success('Quantity increased!', {
+      position: "top-right",
+      autoClose: 1500,
+    });
   }
+  
   const handleOrder=()=>{
     navigate("/checkout")
   }
@@ -37,6 +47,31 @@ const CartPage = () => {
     })
     setCart(narr);
     localStorage.setItem('cart', JSON.stringify(narr));
+    toast.info('Quantity decreased!', {
+      position: "top-right",
+      autoClose: 1500,
+    });
+  }
+  
+  const wishListHandler=(ind)=>{
+     const narr=cart.filter((obj,index)=>index!=ind);
+     setCart(narr);
+    localStorage.setItem('cart', JSON.stringify(narr));
+    const pro=cart[ind].product;
+     const arr = wish.find((item) => item._id === pro._id);
+    if(arr){
+      toast.warning('Item already in Wishlist!', {
+        position: "top-right",
+        autoClose: 2000,
+      });
+      return;
+    }
+     setWish((prev)=>[...prev,pro]);
+    localStorage.setItem('wish', JSON.stringify([...wish, pro]));
+    toast.success('Item moved to wishlist!', {
+      position: "top-right",
+      autoClose: 2000,
+    });
   }
   
   const totalPrice = cart.length > 0 
@@ -118,16 +153,26 @@ const CartPage = () => {
                           <p className="text-base sm:text-lg font-bold text-gray-800">
                             Subtotal: ₹{ele.quantity * ele.product.price}
                           </p>
-
+                          <div className='flex flex-row  px-4 mx-3'>
                           <button 
                             onClick={() => removeHandler(index)}
-                            className="btn btn-outline btn-error btn-sm sm:btn-md gap-2 mt-2"
+                            className="btn btn-outline btn-error btn-sm sm:btn-md gap-2 mt-2 mx-4 px-5"
                           >
                             <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4 sm:h-5 sm:w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
                             </svg>
                             Remove
                           </button>
+                             <button 
+                            onClick={() => wishListHandler(index)}
+                            className="btn btn-outline btn-error btn-sm sm:btn-md gap-2 mt-2 "
+                          >
+                            <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4 sm:h-5 sm:w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                            </svg>
+                            Add to Wishlist
+                          </button>
+                          </div>
                         </div>
                       </div>
                     </div>

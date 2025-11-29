@@ -1,10 +1,12 @@
 import React, { useContext } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate, useMatch } from "react-router-dom";
 import { CardContext } from "../App";
 
 export default function Navbar({ search, setSearch, handleSearch }) {
   const navigate = useNavigate();
   const { wish, cart } = useContext(CardContext);
+
+  const showSearch = useMatch("/product/:category");
 
   const inputHandler = (e) => {
     setSearch(e.target.value);
@@ -20,11 +22,8 @@ export default function Navbar({ search, setSearch, handleSearch }) {
         method: "POST",
         credentials: "include",
       });
-      if (res.ok) {
-        navigate("/");
-      } else {
-        console.error("Logout failed:", res.status);
-      }
+      if (res.ok) navigate("/");
+      else console.error("Logout failed:", res.status);
     } catch (err) {
       console.error("Network or CORS error:", err);
     }
@@ -32,26 +31,26 @@ export default function Navbar({ search, setSearch, handleSearch }) {
 
   return (
     <div className="navbar bg-base-100 px-4 py-3 shadow-md flex justify-between items-center overflow-visible">
-      {/* Left section: Logo + Search */}
       <div className="flex items-center gap-3 flex-1">
         <Link to="/home" className="btn btn-ghost text-xl normal-case">
           Shopify
         </Link>
 
-        <div className="flex-1 max-w-[180px] sm:max-w-[220px] md:max-w-[260px]">
-          <input
-            onChange={inputHandler}
-            value={search}
-            type="text"
-            placeholder="Search..."
-            className="input input-bordered w-full input-sm"
-          />
-        </div>
+        {showSearch && (
+          <div className="flex-1 max-w-[180px] sm:max-w-[220px] md:max-w-[260px]">
+            <input
+              onChange={inputHandler}
+              value={search}
+              type="text"
+              placeholder="Search..."
+              className="input input-bordered w-full input-sm"
+            />
+          </div>
+        )}
       </div>
 
-      {/* Right section: Icons + Profile */}
+    
       <div className="flex-none flex items-center">
-        {/* Wishlist Icon */}
         <div
           onClick={handleWish}
           className="btn btn-ghost btn-circle mr-2 hidden sm:flex"
@@ -77,7 +76,6 @@ export default function Navbar({ search, setSearch, handleSearch }) {
           </div>
         </div>
 
-        {/* Cart Icon */}
         <div
           onClick={handleCart}
           className="dropdown dropdown-end mr-2 hidden sm:flex"
@@ -105,7 +103,6 @@ export default function Navbar({ search, setSearch, handleSearch }) {
           </div>
         </div>
 
-        {/* Profile Dropdown */}
         <div className="dropdown dropdown-end hidden sm:flex">
           <div
             tabIndex={0}
@@ -120,7 +117,6 @@ export default function Navbar({ search, setSearch, handleSearch }) {
             </div>
           </div>
 
-          {/* ✅ Fixed styling for Logout + Profile */}
           <ul
             tabIndex={0}
             className="menu menu-sm dropdown-content bg-base-100 rounded-box z-[50] mt-3 w-52 p-2 shadow"
@@ -141,7 +137,6 @@ export default function Navbar({ search, setSearch, handleSearch }) {
           </ul>
         </div>
 
-        {/* Mobile Menu */}
         <div className="dropdown dropdown-end sm:hidden">
           <div tabIndex={0} role="button" className="btn btn-ghost btn-circle">
             <svg
@@ -160,7 +155,6 @@ export default function Navbar({ search, setSearch, handleSearch }) {
             </svg>
           </div>
 
-          {/* Same styling for mobile dropdown */}
           <ul
             tabIndex={0}
             className="menu menu-sm dropdown-content bg-base-100 rounded-box z-[50] mt-3 w-52 p-2 shadow"
@@ -175,9 +169,9 @@ export default function Navbar({ search, setSearch, handleSearch }) {
                 Wishlist
               </Link>
             </li>
-             <li>
+            <li>
               <Link to="/cart" className="font-normal text-base">
-                 Cart
+                Cart
               </Link>
             </li>
             <li>
@@ -189,7 +183,6 @@ export default function Navbar({ search, setSearch, handleSearch }) {
               </button>
             </li>
           </ul>
-          
         </div>
       </div>
     </div>

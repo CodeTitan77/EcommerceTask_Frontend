@@ -3,6 +3,7 @@ import { useNavigate, useParams } from 'react-router-dom';
 import useFetch from '../Custom/useFetch';
 import Navbar from '../Components/Navbar1';
 import { CardContext } from '../App';
+import { toast } from 'react-toastify';
 
 const ProductDetails = () => {
   const [range, setRangeVal] = useState(20000);
@@ -38,39 +39,59 @@ const ProductDetails = () => {
     setDisplay(nArr1);
   };
 
-   const wishHandler = (e, data) => {
+  const isInWishlist = (productId) => {
+    return wish.find((item) => item._id === productId);
+  };
+
+  const wishHandler = (e, data) => {
     e.stopPropagation();
     const arr = wish.find((item) => item._id === data._id);
+    
     if(arr){
-      alert('Item already in wishlist!');
+      const narr = wish.filter((item) => item._id !== data._id);
+      setWish(narr);
+      localStorage.setItem('wish', JSON.stringify(narr));
+      toast.error('Item removed from wishlist!', {
+        position: "top-right",
+        autoClose: 2000,
+      });
       return;
     }
+    
     const narr = [...wish, data];
     setWish(narr);
     localStorage.setItem('wish', JSON.stringify(narr));
-    alert('Item added to wishlist!');
-    navigate('/wish');
+    toast.success('Item added to wishlist!', {
+      position: "top-right",
+      autoClose: 2000,
+    });
   }
 
   const cartHandler = (e, data) => {
     e.stopPropagation();
     const arr = cart.find((item) => item.product._id === data._id);
     if(arr){
-      alert('Item already in cart!');
+      toast.warning('Item already in cart!', {
+        position: "top-right",
+        autoClose: 2000,
+      });
       return;
     }
-     const order={
+    const order={
       product:data,
       quantity:1,
       size:data.category==="Clothing"?"M":"",
-
     }
     const narr= [...cart,order];
-     setCart(narr);
-     localStorage.setItem('cart',JSON.stringify(narr));
-    alert('Item added to cart!');
+    setCart(narr);
+    localStorage.setItem('cart',JSON.stringify(narr));
+    toast.success('Item added to cart!', {
+      position: "top-right",
+      autoClose: 2000,
+    });
     navigate('/cart');
   }
+  
   const handleClick=(id)=>{
     navigate(`/product/category/${id}`);
   }
@@ -259,9 +280,9 @@ const ProductDetails = () => {
             <div className='grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-2 xl:grid-cols-3 gap-3 sm:gap-4 md:gap-5 lg:gap-6 max-w-7xl mx-auto'>
               {data && display?.map((dat, index) => (
                 <div
-                onClick={()=>handleClick(dat._id)} 
+                  onClick={()=>handleClick(dat._id)} 
                   key={index}
-                  className="card bg-base-100 shadow-xl hover:shadow-2xl transition-all duration-300 hover:-translate-y-2 h-full"
+                  className="card bg-base-100 shadow-xl hover:shadow-2xl transition-all duration-300 hover:-translate-y-2 h-full flex flex-col cursor-pointer"
                 >
                   <figure className="h-48 sm:h-56 md:h-64 overflow-hidden">
                     <img
@@ -270,24 +291,36 @@ const ProductDetails = () => {
                       className="w-full h-full object-cover hover:scale-110 transition-transform duration-300"
                     />
                   </figure>
-                  <div className="card-body p-3 sm:p-4">
-                    <h2 className="card-title text-sm sm:text-base md:text-lg lg:text-xl font-bold text-gray-800">{dat.name}</h2>
-                    <h2 className="text-lg sm:text-xl md:text-2xl font-bold text-blue-600">₹{dat.price}</h2>
-                    <h2 className="text-xs sm:text-sm md:text-base font-bold text-gray-600">⭐ {dat.rating}</h2>
+                  <div className="card-body p-3 sm:p-4 flex flex-col flex-grow">
+                    <div className="flex-grow">
+                      <h2 className="card-title text-sm sm:text-base md:text-lg lg:text-xl font-bold text-gray-800 line-clamp-2">{dat.name}</h2>
+                      <h2 className="text-lg sm:text-xl md:text-2xl font-bold text-blue-600 mt-2">₹{dat.price}</h2>
+                      <h2 className="text-xs sm:text-sm md:text-base font-bold text-gray-600">⭐ {dat.rating}</h2>
+                    </div>
 
                     <div className="card-actions flex-col sm:flex-row gap-2 mt-3 sm:mt-4">
-                      <button onClick={(e)=>cartHandler(e,dat)}className="btn bg-blue-500 hover:bg-blue-600 text-white border-none btn-sm sm:btn-md flex-1 gap-1 sm:gap-2">
+                      <button onClick={(e)=>cartHandler(e,dat)} className="btn bg-blue-500 hover:bg-blue-600 text-white border-none btn-sm sm:btn-md flex-1 gap-1 sm:gap-2">
                         <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4 sm:h-5 sm:w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z" />
                         </svg>
                         <span className="text-xs sm:text-sm">Cart</span>
                       </button>
-                      <button onClick={(e)=>wishHandler(e,dat)} className="btn btn-outline btn-primary btn-sm sm:btn-md flex-1 gap-1 sm:gap-2">
-                        <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4 sm:h-5 sm:w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
-                        </svg>
-                        <span className="text-xs sm:text-sm">Wishlist</span>
-                      </button>
+                      
+                      {isInWishlist(dat._id) ? (
+                        <button onClick={(e)=>wishHandler(e,dat)} className="btn btn-error btn-sm sm:btn-md flex-1 gap-1 sm:gap-2">
+                          <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4 sm:h-5 sm:w-5" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                          </svg>
+                          <span className="text-xs sm:text-sm">Remove</span>
+                        </button>
+                      ) : (
+                        <button onClick={(e)=>wishHandler(e,dat)} className="btn btn-outline btn-primary btn-sm sm:btn-md flex-1 gap-1 sm:gap-2">
+                          <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4 sm:h-5 sm:w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
+                          </svg>
+                          <span className="text-xs sm:text-sm">Wishlist</span>
+                        </button>
+                      )}
                     </div>
                   </div>
                 </div>

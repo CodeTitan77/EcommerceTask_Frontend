@@ -1,8 +1,9 @@
 import { useNavigate, useParams } from "react-router-dom";
-import { useContext, useState } from "react";
+import { useContext, useState, useEffect, useMemo } from "react";
 import useFetch from "../Custom/useFetch";
 import Navbar from "../Components/Navbar1";
 import { CardContext } from '../App';
+import { toast } from 'react-toastify';
 
 const ProductDetail = () => {
   
@@ -11,43 +12,63 @@ const ProductDetail = () => {
   const { data, loading, error } = useFetch(`https://ecommerce-task-backend-five.vercel.app/product/byId/${id}`);
   const [quantity, setQuantity] = useState(1);
   const [selectedSize, setSelectedSize] = useState("");
+  const [isInWishlist, setIsInWishlist] = useState(false);
   const {cart,setCart,wish,setWish}=useContext(CardContext);
-  const wishListHandler=(data)=>{
-   
-   const arr = wish.find((item) => item._id === data._id);
+
+  useEffect(() => {
+    if (data && data.data) {
+      const exists = wish.find((item) => item._id === data.data._id);
+      setIsInWishlist(!!exists);
+    }
+  }, [data, wish]);
+
+  const wishListHandler = (data) => {
+    const arr = wish.find((item) => item._id === data._id);
+    
     if(arr){
-      alert('Item already in wishlist!');
+      const narr = wish.filter((item) => item._id !== data._id);
+      setWish(narr);
+      localStorage.setItem('wish', JSON.stringify(narr));
+      setIsInWishlist(false);
+      toast.error('Item removed from wishlist!', {
+        position: "top-right",
+        autoClose: 2000,
+      });
       return;
     }
+    
     const narr = [...wish, data];
     setWish(narr);
     localStorage.setItem('wish', JSON.stringify(narr));
-    alert('Item added to wishlist!');
-    navigate('/wish');
-
-
-
+    setIsInWishlist(true);
+    toast.success('Item added to wishlist!', {
+      position: "top-right",
+      autoClose: 2000,
+    });
   }
-  const cartHandler=(data)=>{
-       const arr = cart.find((item) => item.product._id === data._id);
+
+  const cartHandler = (data) => {
+    const arr = cart.find((item) => item.product._id === data._id);
     if(arr){
-      alert('Item already in cart!');
+      toast.warning('Item already in cart!', {
+        position: "top-right",
+        autoClose: 2000,
+      });
       return;
     }
-     const order={
+    const order={
       product:data,
-      quantity:1,
-      size:data.category==="Clothing"?"M":"",
-
+      quantity:quantity,
+      size:data.category[0]==="Clothing" ? selectedSize || "M" : "",
     }
     const narr= [...cart,order];
-     setCart(narr);
-     localStorage.setItem('cart',JSON.stringify(narr));
-    alert('Item added to cart!');
+    setCart(narr);
+    localStorage.setItem('cart',JSON.stringify(narr));
+    toast.success('Item added to cart!', {
+      position: "top-right",
+      autoClose: 2000,
+    });
     navigate('/cart');
-
-
-
   }
 
   const renderStars = (rating) => {
@@ -87,7 +108,6 @@ const ProductDetail = () => {
   if (!data) return <p className="text-center text-2xl mt-10">No Result Found</p>;
 
   const product = data.data;
-  // console.log(product);
 
   return (
     <div className="min-h-screen bg-base-200">
@@ -96,7 +116,6 @@ const ProductDetail = () => {
       <div className="container mx-auto px-3 sm:px-4 md:px-6 py-4 sm:py-6 md:py-8">
         <div className="flex flex-col lg:flex-row gap-6 md:gap-8 bg-base-100 rounded-2xl shadow-2xl p-4 sm:p-6 md:p-8">
           
-        
           <div className="w-full lg:w-2/5 xl:w-1/3">
             <div className="card bg-base-100 shadow-xl">
               <figure className="h-64 sm:h-80 md:h-96 overflow-hidden rounded-t-2xl">
@@ -108,24 +127,37 @@ const ProductDetail = () => {
               </figure>
               <div className="card-body p-4">
                 <div className="card-actions flex-col gap-3">
-                  <button onClick={()=>cartHandler(product )} className="btn bg-blue-500 hover:bg-blue-600 text-white border-none w-full gap-2">
+                  <button onClick={()=>cartHandler(product)} className="btn bg-blue-500 hover:bg-blue-600 text-white border-none w-full gap-2">
                     <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z" />
                     </svg>
                     Add to Cart
                   </button>
-                  <button onClick={()=>wishListHandler(product)} className="btn btn-outline btn-primary w-full gap-2">
-                    <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
-                    </svg>
-                    Add to Wishlist
+                  <button 
+                    onClick={()=>wishListHandler(product)} 
+                    className={`btn w-full gap-2 ${isInWishlist ? 'btn-error' : 'btn-outline btn-primary'}`}
+                  >
+                    {isInWishlist ? (
+                      <>
+                        <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" viewBox="0 0 24 24" fill="currentColor">
+                          <path d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                        </svg>
+                        Remove from Wishlist
+                      </>
+                    ) : (
+                      <>
+                        <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
+                        </svg>
+                        Add to Wishlist
+                      </>
+                    )}
                   </button>
                 </div>
               </div>
             </div>
           </div>
 
-        
           <div className="flex-1 space-y-4 sm:space-y-6">
           
             <h1 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-extrabold text-gray-800 leading-tight">
@@ -141,11 +173,10 @@ const ProductDetail = () => {
 
             <div className="bg-gradient-to-r from-blue-50 to-purple-50 p-4 sm:p-6 rounded-xl">
               <span className="text-3xl sm:text-4xl md:text-5xl font-black text-blue-600">
-                ₹{product.price}
+                ₹{product?.price * quantity}
               </span>
             </div>
 
-            
             <div className="grid grid-cols-2 gap-3 sm:gap-4">
               <div className="flex flex-col items-center bg-gradient-to-br from-blue-50 to-blue-100 p-3 sm:p-4 rounded-xl">
                 <svg className="w-8 h-8 sm:w-10 sm:h-10 text-blue-600 mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -176,7 +207,6 @@ const ProductDetail = () => {
               </div>
             </div>
 
-            
             <div>
               <h3 className="text-lg sm:text-xl font-bold text-gray-800 mb-3">Quantity</h3>
               <div className="flex flex-row items-center gap-2">
@@ -204,7 +234,6 @@ const ProductDetail = () => {
               </div>
             </div>
 
-            
             <div className={product.category[0] === "Clothing" ? "block" : "hidden"}>
               <h3 className="text-lg sm:text-xl font-bold text-gray-800 mb-3">Select Size</h3>
               <div className="flex flex-wrap gap-2 sm:gap-3">
@@ -235,7 +264,6 @@ const ProductDetail = () => {
               )}
             </div>
 
-          
             <div className="bg-gradient-to-r from-gray-50 to-gray-100 p-4 sm:p-6 rounded-xl">
               <h3 className="text-lg sm:text-xl font-bold text-gray-800 mb-3">Product Description</h3>
               <p className="text-sm sm:text-base md:text-lg text-gray-700 leading-relaxed font-light">
