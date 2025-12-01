@@ -13,6 +13,12 @@ const Profile = () => {
   const [pincode, setPincode] = useState("");
   const [phone, setPhone] = useState("");
 
+  const [editAddressId, setEditAddressId] = useState(null);
+  const [editFullName, setEditFullName] = useState("");
+  const [editFullAddress, setEditFullAddress] = useState("");
+  const [editPincode, setEditPincode] = useState("");
+  const [editPhone, setEditPhone] = useState("");
+
   const { loading, data } = useFetch(
     `https://ecommerce-task-backend-five.vercel.app/order/${userId1}`
   );
@@ -33,12 +39,7 @@ const Profile = () => {
   const addAddressHandler = async () => {
     if (!fullName || !fullAddress || !pincode || !phone) return alert("Fill all fields!");
 
-    const newAddressObj = {
-      fullName,
-      fullAddress,
-      pincode,
-      phone,
-    };
+    const newAddressObj = { fullName, fullAddress, pincode, phone };
 
     const res = await fetch(
       `https://ecommerce-task-backend-five.vercel.app/user/${userId1}/address`,
@@ -55,7 +56,6 @@ const Profile = () => {
       );
       const data = await refreshed.json();
       setUser(data.data);
-
       setFullName("");
       setFullAddress("");
       setPincode("");
@@ -66,9 +66,7 @@ const Profile = () => {
   const deleteAddressHandler = async (addressId) => {
     const res = await fetch(
       `https://ecommerce-task-backend-five.vercel.app/user/${userId1}/address/${addressId}`,
-      {
-        method: "DELETE",
-      }
+      { method: "DELETE" }
     );
 
     if (res.ok) {
@@ -80,7 +78,61 @@ const Profile = () => {
     }
   };
 
-  const order = data?.data;
+  const startEditAddress = (addr) => {
+    setEditAddressId(addr._id);
+    setEditFullName(addr.fullName || "");
+    setEditFullAddress(addr.fullAddress || "");
+    setEditPincode(addr.pincode || "");
+    setEditPhone(addr.phone || "");
+  };
+
+  const saveEditAddressHandler = async () => {
+    if (!editFullName || !editFullAddress || !editPincode || !editPhone) {
+      return alert("Fill all fields!");
+    }
+
+    const updatedAddressObject = {
+      _id: editAddressId,
+      fullName: editFullName,
+      fullAddress: editFullAddress,
+      pincode: editPincode,
+      phone: editPhone,
+    };
+
+    const res = await fetch(
+      `https://ecommerce-task-backend-five.vercel.app/user/${userId1}/address/${editAddressId}`,
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ updatedAddressObject }),
+      }
+    );
+
+    if (res.ok) {
+      const refreshed = await fetch(
+        `https://ecommerce-task-backend-five.vercel.app/user/id/${userId1}`
+      );
+      const data = await refreshed.json();
+      setUser(data.data);
+      setEditAddressId(null);
+      setEditFullName("");
+      setEditFullAddress("");
+      setEditPincode("");
+      setEditPhone("");
+    }
+  };
+
+  const cancelEditAddressHandler = () => {
+    setEditAddressId(null);
+    setEditFullName("");
+    setEditFullAddress("");
+    setEditPincode("");
+    setEditPhone("");
+  };
+
+  const order = data?.data
+    ? [...data.data].sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt))
+    : null;
 
   if (!user) {
     return (
@@ -120,71 +172,49 @@ const Profile = () => {
             <h2 className="text-xl font-bold mb-3">Add New Address</h2>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
-              <input
-                type="text"
-                placeholder="Full Name"
-                className="input input-bordered w-full"
-                value={fullName}
-                onChange={(e) => setFullName(e.target.value)}
-              />
-
-              <input
-                type="text"
-                placeholder="Pincode"
-                className="input input-bordered w-full"
-                value={pincode}
-                onChange={(e) => setPincode(e.target.value)}
-              />
-
-              <input
-                type="text"
-                placeholder="Phone Number"
-                className="input input-bordered w-full"
-                value={phone}
-                onChange={(e) => setPhone(e.target.value)}
-              />
-
-              <input
-                type="text"
-                placeholder="Full Address"
-                className="input input-bordered w-full"
-                value={fullAddress}
-                onChange={(e) => setFullAddress(e.target.value)}
-              />
+              <input type="text" placeholder="Full Name" className="input input-bordered w-full" value={fullName} onChange={(e) => setFullName(e.target.value)} />
+              <input type="number" placeholder="Pincode" className="input input-bordered w-full" value={pincode} onChange={(e) => setPincode(e.target.value)} />
+              <input type="number" placeholder="Phone Number" className="input input-bordered w-full" value={phone} onChange={(e) => setPhone(e.target.value)} />
+              <input type="text" placeholder="Full Address" className="input input-bordered w-full" value={fullAddress} onChange={(e) => setFullAddress(e.target.value)} />
             </div>
 
-            <button
-              onClick={addAddressHandler}
-              className="btn bg-green-500 hover:bg-green-600 text-white"
-            >
+            <button onClick={addAddressHandler} className="btn bg-green-500 hover:bg-green-600 text-white">
               Add Address
             </button>
 
             <h2 className="text-xl font-bold mt-8 mb-3">Saved Addresses</h2>
 
-            {user.address.length === 0 && (
-              <p className="text-gray-500">No addresses added</p>
-            )}
+            {user.address.length === 0 && <p className="text-gray-500">No addresses added</p>}
 
             <div className="space-y-3">
               {user.address.map((addr) => (
-                <div
-                  key={addr._id}
-                  className="flex justify-between items-center p-4 border rounded-lg bg-base-200"
-                >
-                  <div>
-                    <p className="font-bold">{addr.fullName}</p>
-                    <p>{addr.fullAddress}</p>
-                    <p>Pincode: {addr.pincode}</p>
-                    <p>Phone: {addr.phone}</p>
-                  </div>
+                <div key={addr._id} className="p-4 border rounded-lg bg-base-200 flex flex-col gap-3">
+                  {editAddressId === addr._id ? (
+                    <div className="space-y-2">
+                      <input type="text" placeholder="Full Name" className="input input-bordered w-full" value={editFullName} onChange={(e) => setEditFullName(e.target.value)} />
+                                            <input type="text" placeholder="Full Address" className="input input-bordered w-full" value={editFullAddress} onChange={(e) => setEditFullAddress(e.target.value)} />
+                      <input type="number" placeholder="Pincode" className="input input-bordered w-full" value={editPincode} onChange={(e) => setEditPincode(e.target.value)} />
+                      <input type="number" placeholder="Phone Number" className="input input-bordered w-full" value={editPhone} onChange={(e) => setEditPhone(e.target.value)} />
 
-                  <button
-                    className="btn btn-error btn-sm"
-                    onClick={() => deleteAddressHandler(addr._id)}
-                  >
-                    Delete
-                  </button>
+                      <div className="flex gap-2 justify-end mx-auto ">
+                        <button className="btn btn-sm btn-success" onClick={saveEditAddressHandler}>Save</button>
+                        <button className="btn btn-sm btn-success" onClick={cancelEditAddressHandler}>Cancel</button>
+                      </div>
+                    </div>
+                  ) : (
+                    <>
+                      <div>
+                        <p className="font-bold">{addr.fullName}</p>
+                        <p>{addr.fullAddress}</p>
+                        <p>Pincode: {addr.pincode}</p>
+                        <p>Phone: {addr.phone}</p>
+                      </div>
+                      <div className="flex gap-2 justify-end">
+                        <button className="btn btn-sm btn-outline" onClick={() => startEditAddress(addr)}>Edit</button>
+                        <button className="btn btn-error btn-sm" onClick={() => deleteAddressHandler(addr._id)}>Delete</button>
+                      </div>
+                    </>
+                  )}
                 </div>
               ))}
             </div>
@@ -203,23 +233,14 @@ const Profile = () => {
               <div key={index} className="card bg-base-100 shadow-xl">
                 <div className="card-body">
                   <h3 className="text-xl font-bold">Order #{index + 1}</h3>
-
                   <p className="text-sm text-gray-600 mb-3">
                     {new Date(order1.createdAt).toLocaleString()}
                   </p>
-
-                  
                   {(() => {
-                    const found = user.address.find(a => a._id === order1.address);
-
+                    const found = user.address.find((a) => a._id === order1.address);
                     if (!found) {
-                      return (
-                        <p className="mb-3 text-red-500">
-                          <b>Delivery Address:</b> Not Found
-                        </p>
-                      );
+                      return <p className="mb-3 text-red-500"><b>Delivery Address:</b> Not Found</p>;
                     }
-
                     return (
                       <div className="mb-3">
                         <b>Delivery Address:</b>
@@ -229,9 +250,7 @@ const Profile = () => {
                       </div>
                     );
                   })()}
-
                   <h4 className="font-semibold mb-2">Items:</h4>
-
                   {order1.products.map((product, idx) => (
                     <div key={idx} className="p-3 bg-base-200 rounded-lg mb-2">
                       <p><b>{product.productId?.name}</b></p>
@@ -239,7 +258,6 @@ const Profile = () => {
                       {product.size && <p>Size: {product.size}</p>}
                     </div>
                   ))}
-
                   <div className="text-xl font-bold mt-3">
                     Total: ₹{order1.totalPrice}
                   </div>
@@ -254,5 +272,4 @@ const Profile = () => {
 };
 
 export default Profile;
-
 
